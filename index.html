@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>아티팩트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface-hover: #fafaf8;
+    --border: #e8e6e0;
+    --text-primary: #1a1916;
+    --text-secondary: #6b6860;
+    --text-muted: #a09e9a;
+    --accent-green: #2dd56e;
+    --accent-blue: #4a8fff;
+    --accent-amber: #f5a623;
+    --accent-rose: #ff6b8a;
+    --accent-purple: #9b6dff;
+    --pill-active-bg: #1a1916;
+    --pill-active-text: #ffffff;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.05);
+    --shadow-lg: 0 12px 40px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.06);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  html.dark {
+    --bg: #111110;
+    --surface: #1e1e1c;
+    --surface-hover: #252523;
+    --border: #2e2e2b;
+    --text-primary: #f0ede8;
+    --text-secondary: #9a9890;
+    --text-muted: #5a5855;
+    --pill-active-bg: #f0ede8;
+    --pill-active-text: #111110;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.2);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.4), 0 2px 6px rgba(0,0,0,0.3);
+    --shadow-lg: 0 12px 40px rgba(0,0,0,0.5), 0 4px 12px rgba(0,0,0,0.3);
+  }
+
+  html { transition: background 0.3s; }
+  body { transition: background 0.3s, color 0.3s; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Layout ── */
+  .app {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* ── Header ── */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  h1 {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 700;
+    font-size: 32px;
+    letter-spacing: -0.5px;
+    color: var(--text-primary);
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Dark mode toggle */
+  .dark-toggle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, border-color 0.2s, transform 0.2s;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+  }
+  .dark-toggle:hover { border-color: var(--text-primary); color: var(--text-primary); transform: rotate(20deg); }
+  .dark-toggle .icon-sun, .dark-toggle .icon-moon { width: 18px; height: 18px; }
+  html:not(.dark) .icon-moon { display: none; }
+  html.dark .icon-sun { display: none; }
+
+  /* First App FAB */
+  .fab-first {
+    position: fixed;
+    bottom: 32px;
+    left: 32px;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #2dd56e 0%, #1ab85a 100%);
+    color: #fff;
+    border: none;
+    border-radius: 28px;
+    padding: 14px 22px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(45,213,110,0.45), 0 2px 8px rgba(0,0,0,0.1);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    letter-spacing: -0.2px;
+    animation: fabPop 0.5s 0.6s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  .fab-first:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 8px 28px rgba(45,213,110,0.55), 0 4px 12px rgba(0,0,0,0.12);
+  }
+  .fab-first:active { transform: translateY(0) scale(0.98); }
+  .fab-first .fab-emoji { font-size: 16px; }
+  .fab-first .fab-badge {
+    background: rgba(255,255,255,0.25);
+    border-radius: 10px;
+    padding: 2px 7px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+  }
+
+  @keyframes fabPop {
+    from { opacity: 0; transform: translateY(16px) scale(0.8); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @media (max-width: 480px) {
+    .fab-first { bottom: 20px; left: 16px; padding: 12px 16px; font-size: 13px; }
+  }
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--text-primary);
+    color: #fff;
+    border: none;
+    border-radius: 24px;
+    padding: 10px 18px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.15s;
+  }
+  .header-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+  .header-btn svg { width: 14px; height: 14px; }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1.5px solid var(--border);
+    margin-bottom: 24px;
+    animation: fadeUp 0.4s 0.05s ease both;
+  }
+
+  .tab {
+    position: relative;
+    background: none;
+    border: none;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-muted);
+    padding: 12px 20px;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .tab.active { color: var(--text-primary); }
+  .tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1.5px;
+    left: 0; right: 0;
+    height: 2px;
+    background: var(--text-primary);
+    border-radius: 2px 2px 0 0;
+  }
+  .tab:hover:not(.active) { color: var(--text-secondary); }
+
+  /* ── Filter Pills ── */
+  .filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+    animation: fadeUp 0.4s 0.1s ease both;
+  }
+
+  .pill {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 24px;
+    padding: 7px 16px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+  .pill:hover { border-color: var(--text-primary); color: var(--text-primary); }
+  .pill.active {
+    background: var(--pill-active-bg);
+    border-color: var(--pill-active-bg);
+    color: var(--pill-active-text);
+  }
+
+  /* ── Cards Grid ── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+  }
+
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1.5px solid var(--border);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    animation: fadeUp 0.4s ease both;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    border-color: transparent;
+  }
+
+  .card-thumb {
+    height: 180px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    position: relative;
+  }
+
+  /* ── Thumbnail Designs ── */
+  .thumb-writing {
+    background: #f0fdf4;
+    padding: 20px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .thumb-writing .label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: #16a34a;
+    text-decoration: line-through;
+    text-decoration-color: #ef4444;
+  }
+  .thumb-writing .highlight {
+    background: var(--accent-green);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .thumb-writing .sub {
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    max-width: 200px;
+  }
+  .thumb-writing .lines { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+  .thumb-writing .line {
+    height: 8px;
+    border-radius: 4px;
+    background: #d1fae5;
+  }
+
+  .thumb-prd {
+    background: #eff6ff;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    align-items: flex-start;
+  }
+  .thumb-prd .browser-bar {
+    width: 100%;
+    background: white;
+    border-radius: 8px;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: var(--shadow-sm);
+  }
+  .thumb-prd .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .thumb-prd .prd-badge {
+    background: var(--accent-blue);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .thumb-prd .proto-blocks { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+  .thumb-prd .proto-row { display: flex; gap: 6px; }
+  .thumb-prd .proto-block {
+    border-radius: 6px;
+    height: 28px;
+    background: #bfdbfe;
+  }
+  .thumb-prd .arrow {
+    font-size: 18px;
+    color: var(--accent-blue);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-10px, -20px);
+  }
+
+  .thumb-quiz {
+    background: #fdf4ff;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px;
+    gap: 10px;
+  }
+  .thumb-quiz .q {
+    font-size: 13px;
+    font-weight: 700;
+    color: #7c3aed;
+  }
+  .thumb-quiz .options { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+  .thumb-quiz .opt {
+    background: white;
+    border: 1.5px solid #e9d5ff;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+  .thumb-quiz .opt.correct {
+    border-color: var(--accent-green);
+    background: #f0fdf4;
+    color: #16a34a;
+    font-weight: 600;
+  }
+
+  .thumb-game {
+    background: #0f0f23;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(6, 1fr);
+    gap: 2px;
+    padding: 16px;
+  }
+  .thumb-game .cell {
+    border-radius: 2px;
+    background: #1e1e3f;
+  }
+  .thumb-game .cell.lit { background: var(--accent-amber); }
+  .thumb-game .cell.lit2 { background: var(--accent-rose); }
+  .thumb-game .cell.lit3 { background: #60a5fa; }
+
+  .thumb-chart {
+    background: #fff9f0;
+    padding: 16px;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .thumb-chart .bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 80px;
+    width: 100%;
+  }
+  .thumb-chart .bar {
+    flex: 1;
+    border-radius: 4px 4px 0 0;
+    background: #fed7aa;
+    transition: height 0.3s;
+  }
+  .thumb-chart .bar.accent { background: var(--accent-amber); }
+  .thumb-chart .axis {
+    width: 100%;
+    height: 1.5px;
+    background: #e5e7eb;
+  }
+
+  .thumb-brainstorm {
+    background: linear-gradient(135deg, #fdf2f8 0%, #eff6ff 100%);
+    padding: 16px;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .thumb-brainstorm .bubble {
+    background: white;
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1.5px solid #f0abfc;
+    color: #a21caf;
+  }
+  .thumb-brainstorm .bubble.blue {
+    border-color: #93c5fd;
+    color: #1d4ed8;
+  }
+  .thumb-brainstorm .bubble.green {
+    border-color: #86efac;
+    color: #15803d;
+  }
+
+  /* ── Card Footer ── */
+  .card-body {
+    padding: 14px 16px 16px;
+  }
+
+  .card-tag {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.4;
+    letter-spacing: -0.2px;
+  }
+
+  .card-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  /* ── My Artifacts Tab ── */
+  .empty-state {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 20px;
+    text-align: center;
+  }
+  .empty-state.show { display: flex; }
+  .empty-icon {
+    width: 64px;
+    height: 64px;
+    background: var(--border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    font-size: 28px;
+  }
+  .empty-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .empty-sub {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* ── Search bar ── */
+  .search-wrap {
+    position: relative;
+    margin-bottom: 24px;
+    animation: fadeUp 0.4s 0.07s ease both;
+  }
+  .search-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 24px;
+    padding: 11px 16px 11px 42px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-input:focus { border-color: var(--text-primary); }
+  .search-input::placeholder { color: var(--text-muted); }
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card:nth-child(1) { animation-delay: 0.1s; }
+  .card:nth-child(2) { animation-delay: 0.15s; }
+  .card:nth-child(3) { animation-delay: 0.2s; }
+  .card:nth-child(4) { animation-delay: 0.25s; }
+  .card:nth-child(5) { animation-delay: 0.3s; }
+  .card:nth-child(6) { animation-delay: 0.35s; }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(6px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    animation: fadeIn 0.2s ease;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: 20px;
+    padding: 32px;
+    max-width: 440px;
+    width: 100%;
+    box-shadow: var(--shadow-lg);
+    animation: slideUp 0.25s ease;
+  }
+  .modal-title { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .modal-desc { font-size: 14px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 24px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+  .modal-btn {
+    border: none;
+    border-radius: 12px;
+    padding: 10px 20px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .modal-btn:hover { opacity: 0.8; }
+  .modal-btn.primary { background: var(--text-primary); color: white; }
+  .modal-btn.secondary { background: var(--border); color: var(--text-primary); }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { transform: translateY(20px) scale(0.97); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 26px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>아티팩트</h1>
+    <div class="header-right">
+      <!-- Dark mode toggle -->
+      <button class="dark-toggle" onclick="toggleDark()" title="다크 모드">
+        <!-- Sun icon -->
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/>
+          <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+        <!-- Moon icon -->
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+      <button class="header-btn" onclick="showModal()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="8" y1="2" x2="8" y2="14"/><line x1="2" y1="8" x2="14" y2="8"/>
+        </svg>
+        새로 만들기
+      </button>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(this, 'inspiration')">영감</button>
+    <button class="tab" onclick="switchTab(this, 'mine')">내 아티팩트</button>
+  </div>
+
+  <!-- Search -->
+  <div class="search-wrap">
+    <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="7" cy="7" r="5"/><line x1="10.8" y1="10.8" x2="14" y2="14"/>
+    </svg>
+    <input class="search-input" type="text" placeholder="아티팩트 검색..." oninput="filterCards(this.value)">
+  </div>
+
+  <!-- Filter Pills -->
+  <div class="filters" id="filterBar">
+    <button class="pill active" onclick="filterPill(this, '전체')">전체</button>
+    <button class="pill" onclick="filterPill(this, '새로운 것 배우기')">새로운 것 배우기</button>
+    <button class="pill" onclick="filterPill(this, '라이프 핵')">라이프 핵</button>
+    <button class="pill" onclick="filterPill(this, '게임하기')">게임하기</button>
+    <button class="pill" onclick="filterPill(this, '창의적으로 생각하기')">창의적으로 생각하기</button>
+  </div>
+
+  <!-- Inspiration Grid -->
+  <div class="grid" id="cardGrid">
+
+    <!-- Card 1 -->
+    <div class="card" data-cat="새로운 것 배우기" data-title="글쓰기 에디터" onclick="openCard('글쓰기 에디터', '문법 교정부터 스타일 개선까지 — AI와 함께 더 나은 글을 써보세요.')">
+      <div class="card-thumb thumb-writing">
+        <div style="display:flex;flex-direction:column;gap:10px;width:100%;">
+          <span class="label">me and my colleque →</span>
+          <span class="highlight">my colleague and I</span>
+          <div class="sub">Use 'I' instead of 'me' as the subject, put the other person first, and correct the spelling of 'colleague'</div>
+          <div class="lines">
+            <div class="line" style="width:85%"></div>
+            <div class="line" style="width:65%"></div>
+            <div class="line" style="width:75%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-tag">새로운 것 배우기</div>
+        <div class="card-title">글쓰기 에디터</div>
+        <div class="card-desc">실시간 문법·문체 교정 도우미</div>
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="card" data-cat="새로운 것 배우기" data-title="PRD를 프로토타입으로" onclick="openCard('PRD를 프로토타입으로', '제품 요구사항 문서를 입력하면 인터랙티브 프로토타입으로 변환해드립니다.')">
+      <div class="card-thumb thumb-prd">
+        <div class="browser-bar">
+          <div class="dot" style="background:#ef4444"></div>
+          <div class="dot" style="background:#f59e0b"></div>
+          <div class="dot" style="background:#22c55e"></div>
+          <span class="prd-badge">PRD</span>
+          <span style="font-size:10px;color:var(--text-muted);margin-left:4px;">→</span>
+        </div>
+        <div class="proto-blocks">
+          <div class="proto-row">
+            <div class="proto-block" style="width:40%;background:#93c5fd;"></div>
+            <div class="proto-block" style="flex:1;background:#bfdbfe;"></div>
+          </div>
+          <div class="proto-row">
+            <div class="proto-block" style="flex:1;background:#dbeafe;"></div>
+          </div>
+          <div class="proto-row">
+            <div class="proto-block" style="width:30%;background:#93c5fd;"></div>
+            <div class="proto-block" style="width:30%;background:#bfdbfe;"></div>
+            <div class="proto-block" style="flex:1;background:#dbeafe;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-tag">새로운 것 배우기</div>
+        <div class="card-title">PRD를 프로토타입으로</div>
+        <div class="card-desc">문서를 인터랙티브 UI로 변환</div>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="card" data-cat="새로운 것 배우기" data-title="퀴즈 메이커" onclick="openCard('퀴즈 메이커', '어떤 주제든 맞춤형 퀴즈를 생성합니다. 학습 효과를 높여보세요.')">
+      <div class="card-thumb thumb-quiz">
+        <div class="q">🧠 다음 중 올바른 것은?</div>
+        <div class="options">
+          <div class="opt">① 지구는 태양 주위를 공전한다</div>
+          <div class="opt correct">✓ ② 달은 지구 주위를 공전한다</div>
+          <div class="opt">③ 화성은 목성보다 크다</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-tag">새로운 것 배우기</div>
+        <div class="card-title">퀴즈 메이커</div>
+        <div class="card-desc">주제별 맞춤 학습 퀴즈 생성</div>
+      </div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="card" data-cat="게임하기" data-title="레트로 게임" onclick="openCard('레트로 게임', 'AI가 만드는 클래식 스타일 미니게임. 지금 바로 플레이해보세요.')">
+      <div class="card-thumb thumb-game" id="gameThumb"></div>
+      <div class="card-body">
+        <div class="card-tag">게임하기</div>
+        <div class="card-title">레트로 게임</div>
+        <div class="card-desc">AI 생성 클래식 미니게임</div>
+      </div>
+    </div>
+
+    <!-- Card 5 -->
+    <div class="card" data-cat="라이프 핵" data-title="데이터 시각화" onclick="openCard('데이터 시각화', '숫자와 표를 아름다운 차트로 — 데이터의 의미를 한눈에 파악하세요.')">
+      <div class="card-thumb thumb-chart">
+        <div style="font-size:12px;font-weight:600;color:var(--text-secondary);">월별 성과 지표</div>
+        <div class="bars">
+          <div class="bar" style="height:40%"></div>
+          <div class="bar" style="height:60%"></div>
+          <div class="bar accent" style="height:85%"></div>
+          <div class="bar" style="height:55%"></div>
+          <div class="bar" style="height:70%"></div>
+          <div class="bar accent" style="height:95%"></div>
+          <div class="bar" style="height:65%"></div>
+        </div>
+        <div class="axis"></div>
+      </div>
+      <div class="card-body">
+        <div class="card-tag">라이프 핵</div>
+        <div class="card-title">데이터 시각화</div>
+        <div class="card-desc">표를 인터랙티브 차트로 변환</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- My Artifacts Empty State -->
+  <div class="empty-state" id="emptyState">
+    <div class="empty-icon">📦</div>
+    <div class="empty-title">아직 아티팩트가 없어요</div>
+    <div class="empty-sub">영감 탭에서 마음에 드는 아티팩트를<br>저장하거나 직접 만들어보세요.</div>
+  </div>
+
+</div>
+
+<!-- First App FAB -->
+<button class="fab-first" onclick="openCard('첫 번째 앱 만들기', '지금 바로 나만의 첫 번째 앱을 만들어보세요. Claude가 단계별로 안내해드립니다.')">
+  <span class="fab-emoji">🚀</span>
+  First App
+  <span class="fab-badge">NEW</span>
+</button>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-desc" id="modalDesc"></div>
+    <div class="modal-actions">
+      <button class="modal-btn secondary" onclick="hideModal()">닫기</button>
+      <button class="modal-btn primary">열기 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Build game grid
+  const g = document.getElementById('gameThumb');
+  const pattern = [3,10,11,18,19,20,25,27,28,33,34,35,41,42];
+  const pattern2 = [5,6,13,22,29,37,44];
+  for (let i = 0; i < 48; i++) {
+    const c = document.createElement('div');
+    c.className = 'cell' + (pattern.includes(i) ? ' lit' : pattern2.includes(i) ? ' lit2' : '');
+    g.appendChild(c);
+  }
+
+  // Tab switching
+  function switchTab(btn, tab) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    const grid = document.getElementById('cardGrid');
+    const empty = document.getElementById('emptyState');
+    const filterBar = document.getElementById('filterBar');
+    const searchWrap = document.querySelector('.search-wrap');
+    if (tab === 'mine') {
+      grid.style.display = 'none';
+      filterBar.style.display = 'none';
+      searchWrap.style.display = 'none';
+      empty.classList.add('show');
+    } else {
+      grid.style.display = 'grid';
+      filterBar.style.display = 'flex';
+      searchWrap.style.display = 'block';
+      empty.classList.remove('show');
+    }
+  }
+
+  // Filter pills
+  let activeCategory = '전체';
+  function filterPill(btn, cat) {
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    activeCategory = cat;
+    applyFilter();
+  }
+
+  function filterCards(query) {
+    applyFilter(query);
+  }
+
+  function applyFilter(query = document.querySelector('.search-input').value) {
+    const q = query.toLowerCase();
+    document.querySelectorAll('.card').forEach(card => {
+      const cat = card.dataset.cat;
+      const title = card.dataset.title.toLowerCase();
+      const catMatch = activeCategory === '전체' || cat === activeCategory;
+      const searchMatch = !q || title.includes(q);
+      card.style.display = (catMatch && searchMatch) ? '' : 'none';
+    });
+  }
+
+  // Modal
+  function openCard(title, desc) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalDesc').textContent = desc;
+    document.getElementById('modal').classList.add('show');
+  }
+  function showModal() {
+    document.getElementById('modalTitle').textContent = '새 아티팩트 만들기';
+    document.getElementById('modalDesc').textContent = '어떤 아티팩트를 만들고 싶으신가요? Claude에게 아이디어를 설명해보세요.';
+    document.getElementById('modal').classList.add('show');
+  }
+  function hideModal() {
+    document.getElementById('modal').classList.remove('show');
+  }
+  function closeModal(e) {
+    if (e.target.id === 'modal') hideModal();
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hideModal(); });
+
+  // Dark mode
+  function toggleDark() {
+    const html = document.documentElement;
+    html.classList.toggle('dark');
+    localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light');
+  }
+  // Restore saved theme
+  if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+</script>
+</body>
+</html>
